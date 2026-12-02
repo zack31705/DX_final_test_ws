@@ -51,6 +51,19 @@ private:
     double track_width_;
     double wheelbase_;
     double max_effort_;
+
+    //滤波器
+    //参数
+    double a_fl_;
+    double a_fr_;
+    double a_bl_;
+    double a_br_;
+
+    //滤波速度
+    double filter_v_fl_ = 0.0;
+    double filter_v_fr_ = 0.0;
+    double filter_v_bl_ = 0.0;
+    double filter_v_br_ = 0.0;
 };
 
 } // namespace hero_chassis_controller

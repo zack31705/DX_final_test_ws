@@ -43,6 +43,14 @@ bool HeroChassisController::init(hardware_interface::EffortJointInterface *effor
     init_twist.angular.z = 0;
     cmd_vel_buffer_.writeFromNonRT(init_twist);
 
+    //初始化滤波器
+    ros::NodeHandle filter_nh(controller_nh,"filter");
+
+    filter_nh.param<double>("alpha_fl",a_fl_,0.0);
+    filter_nh.param<double>("alpha_fr",a_fr_,0.0);
+    filter_nh.param<double>("alpha_bl",a_bl_,0.0);
+    filter_nh.param<double>("alpha_br",a_br_,0.0);
+
     return true;
 }
 
@@ -95,10 +103,16 @@ void HeroChassisController::update(const ros::Time &time, const ros::Duration &p
     double current_vel_bl = back_left_joint_.getVelocity();
     double current_vel_br = back_right_joint_.getVelocity();
 
-    double error_fl = target_vel_fl - current_vel_fl;
-    double error_fr = target_vel_fr - current_vel_fr;
-    double error_bl = target_vel_bl - current_vel_bl;
-    double error_br = target_vel_br - current_vel_br;
+    //对反馈转速进行一价低通滤波
+    filter_v_fl_ = a_fl_ * current_vel_fl + (1-a_fl_) * filter_v_fl_;
+    filter_v_fr_ = a_fr_ * current_vel_fr + (1-a_fr_) * filter_v_fr_;
+    filter_v_bl_ = a_bl_ * current_vel_bl + (1-a_bl_) * filter_v_bl_;
+    filter_v_br_ = a_br_ * current_vel_br + (1-a_br_) * filter_v_br_;
+
+    double error_fl = target_vel_fl - filter_v_fl_;
+    double error_fr = target_vel_fr - filter_v_fr_;
+    double error_bl = target_vel_bl - filter_v_bl_;
+    double error_br = target_vel_br - filter_v_br_;
 
     double effort_fl = pid_front_left_.computeCommand(error_fl, period);
     double effort_fr = pid_front_right_.computeCommand(error_fr, period);
