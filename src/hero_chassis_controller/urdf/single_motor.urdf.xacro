@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="single_motor">
+
+    <link name="base_link"/>
+
+    <xacro:macro name="wheel" params="prefix">
+        <link name="${prefix}_wheel"/>
+        <joint name="${prefix}_wheel_joint" type="continuous">
+            <axis xyz="0 1 0"/>
+            <parent link="base_link"/>
+            <child link="${prefix}_wheel"/>
+        </joint>
+        <transmission name="${prefix}_wheel_trans">
+            <type>transmission_interface/SimpleTransmission</type>
+            <actuator name="${prefix}_wheel_motor">
+                <mechanicalReduction>19.0</mechanicalReduction>
+            </actuator>
+            <joint name="${prefix}_wheel_joint">
+                <hardwareInterface>hardware_interface/EffortJointInterface</hardwareInterface>
+            </joint>
+        </transmission>
+    </xacro:macro>
+
+    <xacro:wheel prefix="left_front"/>
+    <xacro:wheel prefix="right_front"/>
+    <xacro:wheel prefix="left_back"/>
+    <xacro:wheel prefix="right_back"/>
+
+</robot>
