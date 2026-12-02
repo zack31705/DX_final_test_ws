@@ -1,0 +1,17 @@
+# catkin / build artifacts
+build/
+devel/
+logs/
+.catkin_tools/
+.catkin_workspace
+
+# editors
+.idea/
+.vscode/
+
+# python
+__pycache__/
+*.pyc
+
+# local git backups (used when a nested package repo is moved aside)
+.git_backup/
