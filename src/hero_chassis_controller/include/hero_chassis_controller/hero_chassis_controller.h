@@ -7,6 +7,10 @@
 #include <realtime_tools/realtime_buffer.h>
 #include <ros/ros.h>
 #include <geometry_msgs/Twist.h>
+#include <nav_msgs/Odometry.h>
+#include <tf/transform_broadcaster.h>
+#include <tf/transform_listener.h>
+#include <tf/transform_datatypes.h>
 
 namespace hero_chassis_controller {
 
@@ -51,6 +55,20 @@ private:
     double track_width_;
     double wheelbase_;
     double max_effort_;
+
+    bool use_global_frame_;
+
+    // 里程计相关 
+    ros::Publisher odom_pub_;
+    tf::TransformBroadcaster odom_broadcaster_;
+    
+    double x_;      // 当前 X 坐标
+    double y_;      // 当前 Y 坐标
+    double th_;     // 当前航向角 (yaw)
+    ros::Time last_time_; // 上一次更新里程计的时间
+
+    // TF查询器
+    tf::TransformListener tf_listener_;
 
     //滤波器
     //参数
